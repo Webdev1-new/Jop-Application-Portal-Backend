@@ -62,10 +62,14 @@ public class ApplicantController {
 				
 	}
 	
-	@GetMapping(value="/get/applicants/details")
-	public Object getApplicationDetails(@PathVariable("username") String username) {
-		
-		
-		
-	}
+	/*
+	 * @GetMapping(value="/get/applicants/details") public Object
+	 * getApplicationDetails(@PathVariable("username") String username) {
+	 * 
+	 * 
+	 * 
+	 * }
+	 */
+	
+	
 }

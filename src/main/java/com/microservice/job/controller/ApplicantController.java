@@ -1,8 +1,14 @@
 package com.microservice.job.controller;
 
+import java.net.http.HttpHeaders;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -71,5 +77,21 @@ public class ApplicantController {
 	 * }
 	 */
 	
+	@GetMapping(value="/getAutoCompleteSuggestion")
+	public Object getAutoCompleteSuggestion(@RequestParam("") String search , @RequestParam("") String searchField) {
+		
+		if(StringUtils.hasText(search) && StringUtils.hasText(searchField)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Please enter proper details");
+		}else {			
+			List<String>  autoSuggestions = switch(searchField) { 		    	
+		    	case "company","technology","experience" -> {
+		    		yield applicantService.getSearchResult(search,searchField);
+		    	}   	 		    	     	 
+		    	 default -> new ArrayList<>();		    	 
+		    };		     
+		     return autoSuggestions;		     
+		}
+		
+	}
 	
 }

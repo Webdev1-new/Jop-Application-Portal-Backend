@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
@@ -143,4 +145,51 @@ public class ApplicantService {
     	 return application.getContent();
     	 
      }
-}
+     
+     
+     
+     @Cacheable(value="autoSuggestion",
+    		 key="#searchField.toLowerCase()" + ":" + "#search.trim().toLowerCase()")
+      public List<String> getSearchResult(String search , String searchField) {
+    	   	
+    	String escapedInput = Pattern.quote(search);    	
+    	Query query = new Query(); 
+    	query.with(Sort.by(Sort.Direction.DESC, "jobPostedDate"));
+    	query.limit(5);
+    	
+    	if(searchField.equalsIgnoreCase("company")) {
+    		query.addCriteria(Criteria.where("companyName").regex(escapedInput,"i"));
+    		List<JobPostRequest> jobPostRequest = mongoTemplate.find(query, JobPostRequest.class);
+    		return jobPostRequest.stream()
+    				      .filter((ob) -> StringUtils.hasText(ob.getCompanyName()))
+    		              .map(JobPostRequest::getCompanyName)
+    		              .distinct()
+    		              .collect(Collectors.toList());
+    		
+    		
+    	}else if(searchField.equalsIgnoreCase("technology")) {
+    		query.addCriteria(Criteria.where("skills").regex(escapedInput,"i"));
+    		List<JobPostRequest> jobPostRequest = mongoTemplate.find(query, JobPostRequest.class);
+    		return jobPostRequest.stream()
+    				      .filter((ob) -> StringUtils.hasText(ob.getSkills()))
+    		              .map(JobPostRequest::getSkills)
+    		              .distinct()
+    		              .collect(Collectors.toList());
+    	}else {
+    		query.addCriteria(Criteria.where("experience").regex(escapedInput,"i"));
+    		List<JobPostRequest> jobPostRequest = mongoTemplate.find(query, JobPostRequest.class);
+    		return jobPostRequest.stream()
+				      .filter((ob) -> StringUtils.hasText(ob.getExperience()))
+		              .map(JobPostRequest::getExperience)
+		              .distinct()
+		              .collect(Collectors.toList());
+    	}
+    	
+    	
+    	
+      	      
+    	 
+    }
+     
+     
+  }
